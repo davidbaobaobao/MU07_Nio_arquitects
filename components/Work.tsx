@@ -4,10 +4,9 @@ import { createClient } from '@supabase/supabase-js'
 import Image from 'next/image'
 import { ArrowUpRight } from 'lucide-react'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null
 
 const layoutClass = (i: number) => {
   const patterns = [
@@ -27,6 +26,7 @@ export default function Work() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!supabase) { setLoading(false); return }
     supabase
       .from('gallery')
       .select('*')
